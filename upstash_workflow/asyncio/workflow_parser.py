@@ -7,6 +7,7 @@ from upstash_workflow.constants import (
     WORKFLOW_FAILURE_HEADER,
 )
 from upstash_workflow.error import WorkflowError
+from upstash_workflow.workflow_parser import _parse_error_message
 from upstash_workflow.workflow_requests import _recreate_user_headers
 from upstash_workflow.asyncio.serve.authorization import _DisabledWorkflowContext
 from qstash import AsyncQStash
@@ -64,8 +65,7 @@ async def _handle_failure(
         source_body = payload["sourceBody"]
         workflow_run_id = payload["workflowRunId"]
 
-        decoded_body = _decode_base64(body) if body else "{}"
-        error_payload = json.loads(decoded_body)
+        error_message = _parse_error_message(body)
 
         # Create context
         workflow_context = AsyncWorkflowContext(
@@ -94,7 +94,7 @@ async def _handle_failure(
         await failure_function(
             cast(AsyncWorkflowContext[TInitialPayload], workflow_context),
             status,
-            error_payload.get("message"),
+            error_message,
             header,
         )
     except Exception as error:
