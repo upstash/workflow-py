@@ -188,6 +188,28 @@ def _parse_request(
         )
 
 
+def _parse_error_message(body: Optional[str]) -> str:
+    """
+    Gets the error message from the body of a failed workflow request
+
+    The body isn't always the JSON error returned by the SDK. It can be plain text
+    or HTML, for example when the request fails with a timeout of the platform.
+
+    :param body: base64 encoded response body
+    :return: error message, or a message including the body if it has none
+    """
+    decoded_body = _decode_base64(body) if body else "{}"
+    try:
+        message = json.loads(decoded_body).get("message")
+    except (json.JSONDecodeError, AttributeError):
+        message = None
+
+    return (
+        message
+        or f"Couldn't parse 'failResponse' in 'failure_function', received: '{decoded_body}'"
+    )
+
+
 TInitialPayload = TypeVar("TInitialPayload")
 TRequest = TypeVar("TRequest", bound=_SyncRequest)
 
@@ -223,8 +245,7 @@ def _handle_failure(
         source_body = payload["sourceBody"]
         workflow_run_id = payload["workflowRunId"]
 
-        decoded_body = _decode_base64(body) if body else "{}"
-        error_payload = json.loads(decoded_body)
+        error_message = _parse_error_message(body)
 
         # Create context
         workflow_context = WorkflowContext(
@@ -252,7 +273,7 @@ def _handle_failure(
         failure_function(
             cast(WorkflowContext[TInitialPayload], workflow_context),
             status,
-            error_payload.get("message"),
+            error_message,
             header,
         )
     except Exception as error:
