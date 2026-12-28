@@ -4,10 +4,10 @@ This is an example of how to use Upstash Workflow in a Flask project. You can le
 
 ## Development
 
-> \[!TIP]
+> [!TIP]
 > You can use [the `bootstrap.sh` script](https://github.com/upstash/workflow-py/tree/master/examples) to run this example with a local tunnel.
 >
-> Simply set the environment variables as explained below and run the following command in the `workflow-py/examples` directory:
+> Install [ngrok](https://ngrok.com/download), set `QSTASH_TOKEN` to the token from the [Upstash Console](https://console.upstash.com/qstash) and run the following command in the `workflow-py/examples` directory:
 >
 > ```
 > bash bootstrap.sh flask
@@ -23,26 +23,22 @@ source venv/bin/activate
 2. Install the dependencies
 
 ```bash
-pip install Flask upstash-workflow
+pip install -r requirements.txt
 ```
 
-3. Get the credentials from the [Upstash Console](https://console.upstash.com/qstash) and add them to the `.env` file.
+3. Start the local QStash server in another terminal. It prints a `QSTASH_TOKEN`.
 
 ```bash
-export QSTASH_TOKEN=
+npx @upstash/qstash-cli dev
 ```
 
-4. Open a local tunnel to port of the development server. Check out our [Local Development](https://upstash.com/docs/workflow/howto/local-development) guide to learn how to set up a local tunnel.
+4. Create the `.env` file, and set `QSTASH_TOKEN` in it
 
 ```bash
-ngrok http 8000
+cp .env.example .env
 ```
 
-Also, set the `UPSTASH_WORKLFOW_URL` environment variable to the public url provided by ngrok.
-
-```bash
-export UPSTASH_WORKFLOW_URL=
-```
+To use Upstash instead of the local server, remove `QSTASH_URL`, take the token from the [Upstash Console](https://console.upstash.com/qstash), and set `UPSTASH_WORKFLOW_URL` to the URL of a [local tunnel](https://upstash.com/docs/workflow/howto/local-development/local-tunnel) to port 8000.
 
 5. Set the environment variables
 
@@ -59,5 +55,5 @@ flask --app main run -p 8000
 7. Send a `POST` request to the `/sleep` endpoint.
 
 ```bash
-curl -X POST "http://localhost:8000/sleep" -d '{"text": "hello world!"}'
+curl -X POST "http://localhost:8000/sleep" -H "Content-Type: application/json" -d '{"text": "hello world!"}'
 ```

@@ -14,9 +14,9 @@ To deploy the project at vercel and try the endpoints, you should start with set
 vercel
 ```
 
-Next, you shoud go to vercel.com, find your project and add `QSTASH_TOKEN`, to the project as environment variables. You can find this env variables from the [Upstash Console](https://console.upstash.com/qstash). To learn more about other env variables and their use in the context of Upstash Workflow, you can read [the Secure your Endpoint in our documentation](https://upstash.com/docs/workflow/howto/security#using-qstashs-built-in-request-verification-recommended).
+Next, you should go to vercel.com, find your project and add `QSTASH_TOKEN` to its environment variables. You can find the token in the [Upstash Console](https://console.upstash.com/qstash). To accept only the requests that come from QStash, also add `QSTASH_CURRENT_SIGNING_KEY` and `QSTASH_NEXT_SIGNING_KEY`. The form on the page calls the endpoints directly, so it stops working once the keys are set: start the workflows through QStash instead. See [Secure a Workflow](https://upstash.com/docs/workflow/howto/security).
 
-Once you add the env variables, you can deploy the project with:
+Once you add the environment variables, you can deploy the project with:
 
 ```
 vercel --prod
@@ -26,49 +26,45 @@ Note that the project won't work in preview. It should be deployed to production
 
 Once you have the app deployed, you can go to the deployment and call the endpoints using the form on the page.
 
-You can observe the logs at [Upstash console under the Worfklow tab](https://console.upstash.com/qstash?tab=workflow) or vercel.com to see your workflow operate.
+You can observe the logs at [Upstash console under the Workflow tab](https://console.upstash.com/qstash?tab=workflow) or vercel.com to see your workflow operate.
 
 ## Local Development
 
-> \[!TIP]
+> [!TIP]
 > You can use [the `bootstrap.sh` script](https://github.com/upstash/workflow-py/tree/master/examples) to run this example with a local tunnel.
 >
-> Simply set the environment variables as explained below and run the following command in the `workflow-py/examples` directory:
+> Install [ngrok](https://ngrok.com/download), set `QSTASH_TOKEN` to the token from the [Upstash Console](https://console.upstash.com/qstash) and run the following command in the `workflow-py/examples` directory:
 >
 > ```
 > bash bootstrap.sh nextjs-fastapi
 > ```
 
-1. Create a virtual environment
+1. Create a virtual environment with Python 3.11 or newer
 
 ```sh
 python -m venv venv
 source venv/bin/activate
 ```
 
-2. Install the dependencies
+2. Install the dependencies. The Python packages are installed when the development server starts
 
 ```bash
 npm install
 ```
 
-3. Get the credentials from the [Upstash Console](https://console.upstash.com/qstash) and add them to the `.env` file.
+3. Start the local QStash server in another terminal. It prints a `QSTASH_TOKEN`.
 
 ```bash
-export QSTASH_TOKEN=
+npx @upstash/qstash-cli dev
 ```
 
-4. Open a local tunnel to port of the development server. Check out our [Local Development](https://upstash.com/docs/workflow/howto/local-development) guide to learn how to set up a local tunnel.
+4. Create the `.env` file, and set `QSTASH_TOKEN` in it
 
 ```bash
-ngrok http 8000
+cp .env.example .env
 ```
 
-Also, set the `UPSTASH_WORKLFOW_URL` environment variable to the public url provided by ngrok.
-
-```bash
-export UPSTASH_WORKFLOW_URL=
-```
+To use Upstash instead of the local server, remove `QSTASH_URL`, take the token from the [Upstash Console](https://console.upstash.com/qstash), and set `UPSTASH_WORKFLOW_URL` to the URL of a [local tunnel](https://upstash.com/docs/workflow/howto/local-development/local-tunnel) to port 8000.
 
 5. Set the environment variables
 
@@ -82,4 +78,4 @@ source .env
 npm run dev
 ```
 
-FastAPI server will be running at `localhost:8000` and Next.js server will be running at `localhost:3000`. Visit `http://localhost:3000` to see the app.
+The FastAPI server will be running at `localhost:8000` and the Next.js server will be running at `localhost:3000`. Visit `http://localhost:3000` to see the app.

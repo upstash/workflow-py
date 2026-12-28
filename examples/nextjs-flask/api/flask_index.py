@@ -1,6 +1,7 @@
 from flask import Flask
 from typing import Dict
 import time
+from urllib.parse import urljoin
 from upstash_workflow.flask import Serve
 from upstash_workflow import WorkflowContext, CallResponse
 
@@ -64,7 +65,7 @@ def call(context: WorkflowContext[str]) -> None:
 
     response: CallResponse[Dict[str, str]] = context.call(
         "get-data",
-        url=f"{context.env.get('UPSTASH_WORKFLOW_URL', 'http://localhost:8000')}/api/py/get-data",
+        url=urljoin(context.url, "get-data"),
         method="POST",
         body={"message": result1},
     )
