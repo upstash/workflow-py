@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from typing import Dict
 import time
+from urllib.parse import urljoin
 from upstash_workflow.fastapi import Serve
 from upstash_workflow import AsyncWorkflowContext, CallResponse
 
@@ -64,7 +65,7 @@ async def call(context: AsyncWorkflowContext[str]) -> None:
 
     response: CallResponse[Dict[str, str]] = await context.call(
         "get-data",
-        url=context.url.replace("/call", "/get-data"),
+        url=urljoin(context.url, "get-data"),
         method="POST",
         body={"message": result1},
     )

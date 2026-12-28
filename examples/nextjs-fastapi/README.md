@@ -14,7 +14,7 @@ To deploy the project at vercel and try the endpoints, you should start with set
 vercel
 ```
 
-Next, you should go to vercel.com, find your project and add `QSTASH_TOKEN` to its environment variables. You can find the token in the [Upstash Console](https://console.upstash.com/qstash). To accept only the requests that come from QStash, also add `QSTASH_CURRENT_SIGNING_KEY` and `QSTASH_NEXT_SIGNING_KEY`. See [Secure a Workflow](https://upstash.com/docs/workflow/howto/security).
+Next, you should go to vercel.com, find your project and add `QSTASH_TOKEN` to its environment variables. You can find the token in the [Upstash Console](https://console.upstash.com/qstash). To accept only the requests that come from QStash, also add `QSTASH_CURRENT_SIGNING_KEY` and `QSTASH_NEXT_SIGNING_KEY`. The form on the page calls the endpoints directly, so it stops working once the keys are set: start the workflows through QStash instead. See [Secure a Workflow](https://upstash.com/docs/workflow/howto/security).
 
 Once you add the environment variables, you can deploy the project with:
 

@@ -12,7 +12,9 @@ type Result = { runId: string } | { error: string };
 
 export function WorkflowForm() {
   const search = useSearchParams().get("function");
-  const [route, setRoute] = useState(search ?? routes[0]);
+  const [route, setRoute] = useState(
+    routes.find((r) => r === search) ?? routes[0],
+  );
   const [password, setPassword] = useState("secret_password");
   const [requestBody, setRequestBody] = useState(
     '{"date":123,"email":"my@mail.com","amount":10}',
