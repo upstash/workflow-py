@@ -64,7 +64,7 @@ async def call(context: AsyncWorkflowContext[str]) -> None:
 
     response: CallResponse[Dict[str, str]] = await context.call(
         "get-data",
-        url=f"{context.env.get('UPSTASH_WORKFLOW_URL', 'http://localhost:8000')}/api/py/get-data",
+        url=context.url.replace("/call", "/get-data"),
         method="POST",
         body={"message": result1},
     )

@@ -12,31 +12,47 @@ fi
 # store project argument
 project_arg="$1"
 
-# create dist
-cd ..
+case "$project_arg" in
+    fastapi|flask|nextjs-fastapi|nextjs-flask) ;;
+    *)
+        echo "Invalid project argument."
+        exit 1
+        ;;
+esac
+
+if [ -z "$QSTASH_TOKEN" ]; then
+    echo "Please set the QSTASH_TOKEN environment variable."
+    exit 1
+fi
+
+# install the SDK from this repository
+cd "$(dirname "$0")/.."
 pip install -e .
 
 # install dependencies
-cd examples/$project_arg
+cd "examples/$project_arg"
 pip install -r requirements.txt
-if [ "$project_arg" == "nextjs-fastapi" ]; then
-    npm install
-elif [ "$project_arg" == "nextjs-flask" ]; then
+if [ -f package.json ]; then
     npm install
 fi
 
-# Start ngrok and capture the public URL
+# Start ngrok, and stop it when the script exits
 ngrok http localhost:8000 --log=stdout > ngrok.log &
 NGROK_PID=$!
+trap 'kill "$NGROK_PID" 2>/dev/null' EXIT
 sleep 5  # Allow some time for ngrok to start
 
 # Extract the ngrok URL from the logs
-ngrok_url=$(grep -o 'url=https://[a-zA-Z0-9.-]*\.ngrok-free\.app' ngrok.log | cut -d '=' -f 2 | head -n1)
-export UPSTASH_WORKFLOW_URL=$ngrok_url
+ngrok_url=$(grep -o ' url=https://[^ ]*' ngrok.log | cut -d '=' -f 2 | head -n1)
+if [ -z "$ngrok_url" ]; then
+    echo "Could not start the ngrok tunnel. See the log:"
+    cat ngrok.log
+    exit 1
+fi
+export UPSTASH_WORKFLOW_URL="$ngrok_url"
 
-final_path=$ngrok_url
-echo "Setup complete. Full URL: $final_path"
-echo "ngrok is running. Press Ctrl+C to stop it."
+echo "Setup complete. Full URL: $ngrok_url"
+echo "Press Ctrl+C to stop the server and ngrok."
 
 # Start the server
 if [ "$project_arg" == "fastapi" ]; then
@@ -47,10 +63,4 @@ elif [ "$project_arg" == "nextjs-fastapi" ]; then
     npm run dev
 elif [ "$project_arg" == "nextjs-flask" ]; then
     npm run dev
-else
-    echo "Invalid project argument."
-    exit 1
 fi
-
-# Wait for ngrok to be manually stopped
-wait $NGROK_PID

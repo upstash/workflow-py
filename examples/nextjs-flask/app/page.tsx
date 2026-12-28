@@ -80,7 +80,7 @@ const Page = () => {
           <div className="flex flex-wrap items-center gap-2 mt-4">
             <a
               className="inline-flex items-center gap-1 px-3 py-2 bg-gray-100 rounded-md hover:bg-emerald-100"
-              href="https://upstash.com/docs/qstash/workflow/quickstarts/vercel-nextjs"
+              href="https://upstash.com/docs/workflow/quickstarts/nextjs-flask"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -103,7 +103,7 @@ const Page = () => {
             </a>
             <a
               className="inline-flex items-center gap-1 px-3 py-2 bg-gray-100 rounded-md hover:bg-emerald-100"
-              href="https://github.com/upstash/qstash-js/tree/main/examples/workflow/nextjs"
+              href="https://github.com/upstash/workflow-py/tree/master/examples/nextjs-flask"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -145,7 +145,7 @@ const Page = () => {
             <StepContent>
               <a
                 className="inline-flex items-center gap-1 px-3 py-2 bg-gray-100 rounded-md hover:bg-emerald-100"
-                href="https://upstash.com/docs/qstash/workflow/howto/local-development"
+                href="https://upstash.com/docs/workflow/howto/local-development/local-tunnel"
                 target="_blank"
               >
                 <svg
@@ -164,7 +164,7 @@ const Page = () => {
                   <path d="M11 13l9 -9" />
                   <path d="M15 4h5v5" />
                 </svg>
-                ngrog setup
+                ngrok setup
               </a>
             </StepContent>
           </StepItem>
