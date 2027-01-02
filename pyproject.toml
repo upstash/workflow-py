@@ -30,6 +30,13 @@ packages = [{ include = "upstash_workflow" }]
 [tool.poetry.dependencies]
 python = "^3.8"
 qstash = "^3.4.0"
+# Python 3.14+ can decode zstd with the standard library. Older versions need
+# the zstandard package. 0.23 is the last line that supports Python 3.8.
+zstandard = [
+    { version = ">=0.22.0,<0.24", python = ">=3.8,<3.9" },
+    { version = ">=0.23.0,<0.26", python = ">=3.9,<3.11" },
+    { version = ">=0.25.0,<0.27", python = ">=3.11,<3.14" },
+]
 
 [tool.poetry.group.fastapi.dependencies]
 fastapi = "^0.115.0"
