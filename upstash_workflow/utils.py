@@ -1,12 +1,17 @@
+import io
 import re
 import secrets
 import base64
 import logging
+import importlib
 
 from upstash_workflow.error import WorkflowError
 
 NANOID_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"
 NANOID_LENGTH = 21
+
+# Zstandard frame magic, stored little-endian (0xFD2FB528).
+_ZSTD_MAGIC = b"\x28\xb5\x2f\xfd"
 
 _logger = logging.getLogger(__name__)
 
@@ -58,13 +63,60 @@ def _destination_path(url: str) -> str:
     return url
 
 
+def _decompress_zstd(data: bytes) -> bytes:
+    """
+    Decompress a zstd frame.
+
+    Prefers the standard library decoder on Python 3.14+. On older versions,
+    uses the zstandard package. QStash frames may omit the content size, so
+    decompression has to stream instead of using a one-shot buffer sized from
+    the frame header.
+    """
+    try:
+        stdlib_zstd = importlib.import_module("compression.zstd")
+    except ImportError:
+        stdlib_zstd = None
+
+    if stdlib_zstd is not None:
+        decompressed = stdlib_zstd.decompress(data)
+        if not isinstance(decompressed, bytes):
+            raise WorkflowError("Failed to decompress a zstd workflow payload.")
+        return decompressed
+
+    try:
+        zstandard = importlib.import_module("zstandard")
+    except ImportError as error:
+        raise WorkflowError(
+            "Received a zstd-compressed workflow payload, but no zstd decoder "
+            "is available. Use Python 3.14 or newer, or install the zstandard "
+            "package."
+        ) from error
+
+    decompressor = zstandard.ZstdDecompressor()
+    with decompressor.stream_reader(io.BytesIO(data)) as reader:
+        decompressed = reader.read()
+    if not isinstance(decompressed, bytes):
+        raise WorkflowError("Failed to decompress a zstd workflow payload.")
+    return decompressed
+
+
+def _decode_payload_bytes(decoded_bytes: bytes, encoding: str) -> str:
+    if decoded_bytes.startswith(_ZSTD_MAGIC):
+        decoded_bytes = _decompress_zstd(decoded_bytes)
+        encoding = "utf-8"
+    return decoded_bytes.decode(encoding)
+
+
 def _decode_base64(base64_str: str) -> str:
     try:
         decoded_bytes = base64.b64decode(base64_str)
-        return decoded_bytes.decode("utf-8")
+        return _decode_payload_bytes(decoded_bytes, "utf-8")
+    except WorkflowError:
+        raise
     except Exception as error:
         _logger.error(
             f"Upstash Qstash: Failed while decoding base64 '{base64_str}'."
             f" Falling back to standard base64 decoding. {error}"
         )
-        return base64.b64decode(base64_str).decode("ascii")
+        decoded_bytes = base64.b64decode(base64_str)
+        return _decode_payload_bytes(decoded_bytes, "ascii")
